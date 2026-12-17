@@ -1,46 +1,24 @@
 from uuid import uuid4
 
-from playwright.sync_api import Playwright, expect
+import pytest
+
+from pages.dashboard_page import DashboardPage
+from pages.registration_page import RegistrationPage
 
 
-REGISTRATION_URL = (
-    "https://nikita-filonov.github.io/"
-    "qa-automation-engineer-ui-course/#/auth/registration"
-)
+@pytest.mark.registration
+@pytest.mark.regression
+def test_successful_registration(
+    registration_page: RegistrationPage, dashboard_page: DashboardPage
+) -> None:
+    suffix = uuid4().hex[:8]
+    registration_page.open_registration_page()
+    registration_page.fill_registration_form(
+        email=f"user_{suffix}@example.com",
+        username=f"user_{suffix}",
+        password="password",
+    )
+    registration_page.click_registration_button()
 
-DASHBOARD_URL = (
-    "https://nikita-filonov.github.io/"
-    "qa-automation-engineer-ui-course/#/dashboard"
-)
-
-
-def test_successful_registration(playwright: Playwright) -> None:
-    browser = playwright.chromium.launch(headless=False)
-
-    try:
-        context = browser.new_context()
-        page = context.new_page()
-
-        suffix = uuid4().hex[:8]
-
-        page.goto(REGISTRATION_URL)
-
-        page.get_by_test_id(
-            "registration-form-email-input"
-        ).locator("input").fill(f"user_{suffix}@example.com")
-
-        page.get_by_test_id(
-            "registration-form-username-input"
-        ).locator("input").fill(f"user_{suffix}")
-
-        page.get_by_test_id(
-            "registration-form-password-input"
-        ).locator("input").fill("password")
-
-        page.get_by_test_id(
-            "registration-page-registration-button"
-        ).click()
-
-        expect(page).to_have_url(DASHBOARD_URL)
-    finally:
-        browser.close()
+    dashboard_page.check_current_url(DashboardPage.URL)
+    dashboard_page.check_visible_dashboard_title()

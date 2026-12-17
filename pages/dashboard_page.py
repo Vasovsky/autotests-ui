@@ -6,6 +6,11 @@ from pages.base_page import BasePage
 
 
 class DashboardPage(BasePage):
+    URL = (
+        "https://nikita-filonov.github.io/"
+        "qa-automation-engineer-ui-course/#/dashboard"
+    )
+
     def __init__(self, page: Page) -> None:
         super().__init__(page)
         self.sidebar = SidebarComponent(page)

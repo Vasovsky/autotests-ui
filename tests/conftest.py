@@ -6,17 +6,7 @@ import pytest
 from playwright.sync_api import Page, Playwright, expect
 
 from pages.dashboard_page import DashboardPage
-
-
-REGISTRATION_URL = (
-    "https://nikita-filonov.github.io/"
-    "qa-automation-engineer-ui-course/#/auth/registration"
-)
-
-DASHBOARD_URL = (
-    "https://nikita-filonov.github.io/"
-    "qa-automation-engineer-ui-course/#/dashboard"
-)
+from pages.registration_page import RegistrationPage
 
 
 @pytest.fixture
@@ -43,24 +33,10 @@ def initialize_browser_state(playwright: Playwright) -> None:
             username = "username"
             password = "qwerty123"
 
-            page.goto(REGISTRATION_URL)
-
-            page.get_by_test_id(
-                "registration-form-email-input"
-            ).locator("input").fill(email)
-
-            page.get_by_test_id(
-                "registration-form-username-input"
-            ).locator("input").fill(username)
-
-            page.get_by_test_id(
-                "registration-form-password-input"
-            ).locator("input").fill(password)
-
-            page.get_by_test_id(
-                "registration-page-registration-button"
-            ).click()
-
+            registration_page = RegistrationPage(page)
+            registration_page.open_registration_page()
+            registration_page.fill_registration_form(email, username, password)
+            registration_page.click_registration_button()
             expect(page).to_have_url(re.compile(r".*/#/dashboard"))
 
             context.storage_state(path="browser-state.json")
@@ -96,5 +72,5 @@ def dashboard_page_with_state(
     chromium_page_with_state: Page,
 ) -> DashboardPage:
     dashboard_page = DashboardPage(chromium_page_with_state)
-    dashboard_page.visit(DASHBOARD_URL)
+    dashboard_page.visit(DashboardPage.URL)
     return dashboard_page
